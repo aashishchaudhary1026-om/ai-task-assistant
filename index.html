@@ -1,0 +1,2869 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Task Management Assistant</title>
+  <style>
+    :root {
+      /* Green & Yellow Vibrant Theme Palette */
+      --bg: #f0fdf4;
+      --surface: #ffffff;
+      --surface-subtle: #f6fbf7;
+      --border: #d1fae5;
+      --border-strong: #a7f3d0;
+      
+      --ink: #064e3b;
+      --ink-secondary: #047857;
+      --muted: #4b5563;
+      
+      /* Emerald Green Primary Brand */
+      --brand: #059669;
+      --brand-hover: #047857;
+      --brand-soft: #ecfdf5;
+      --brand-ink: #ffffff;
+      
+      /* Vibrant Yellow Accents */
+      --accent: #ca8a04;
+      --accent-hover: #a16207;
+      --accent-soft: #fefce8;
+      --accent-border: #fef08a;
+      --yellow-bright: #facc15;
+      --yellow-glow: #eab308;
+      --yellow-soft: #fef9c3;
+      --yellow-border: #fde047;
+      
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --success-border: #86efac;
+      
+      --warning: #854d0e;
+      --warning-soft: #fef9c3;
+      --warning-border: #fef08a;
+      
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 4px rgba(6, 78, 59, 0.05);
+      --shadow: 0 8px 20px rgba(6, 78, 59, 0.08), 0 2px 6px rgba(6, 78, 59, 0.04);
+      --shadow-hover: 0 14px 28px rgba(6, 78, 59, 0.12), 0 4px 10px rgba(234, 179, 8, 0.15);
+      
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Motion Graphics Background Elements */
+    .bg-motion-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .motion-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(50px);
+      opacity: 0.45;
+      animation: floatOrb 18s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, var(--yellow-bright) 0%, rgba(250, 204, 21, 0) 70%);
+      top: -100px;
+      right: -80px;
+      animation-duration: 22s;
+    }
+
+    .orb-2 {
+      width: 450px;
+      height: 450px;
+      background: radial-gradient(circle, #10b981 0%, rgba(16, 185, 129, 0) 70%);
+      bottom: -150px;
+      left: -100px;
+      animation-duration: 26s;
+    }
+
+    .orb-3 {
+      width: 280px;
+      height: 280px;
+      background: radial-gradient(circle, #fef08a 0%, rgba(254, 240, 138, 0) 70%);
+      top: 40%;
+      left: 30%;
+      animation-duration: 16s;
+    }
+
+    @keyframes floatOrb {
+      0% {
+        transform: translate(0, 0) scale(1);
+      }
+      50% {
+        transform: translate(40px, -50px) scale(1.1);
+      }
+      100% {
+        transform: translate(-30px, 30px) scale(0.95);
+      }
+    }
+
+    /* Animation Utilities */
+    .animated-view {
+      animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Auth Screen (Login / Sign Up View) */
+    .auth-overlay {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6);
+    }
+
+    .auth-overlay.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--yellow-bright);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 20px 40px rgba(6, 78, 59, 0.15), 0 0 0 4px rgba(250, 204, 21, 0.3);
+      width: 100%;
+      max-width: 440px;
+      padding: var(--space-8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: var(--space-6);
+    }
+
+    .auth-logo {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto var(--space-3);
+      border-radius: 16px;
+      background: linear-gradient(135deg, #10b981 0%, var(--yellow-bright) 100%);
+      color: #064e3b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: 900;
+      box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+      animation: pulseGlow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      0% {
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3), 0 0 0 0 rgba(250, 204, 21, 0.4);
+      }
+      100% {
+        box-shadow: 0 8px 24px rgba(16, 185, 129, 0.5), 0 0 0 8px rgba(250, 204, 21, 0);
+      }
+    }
+
+    .auth-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #064e3b;
+      margin: 0 0 6px 0;
+    }
+
+    .auth-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--yellow-soft);
+      padding: 4px;
+      border-radius: var(--radius);
+      margin-bottom: var(--space-6);
+      border: 1px solid var(--yellow-border);
+    }
+
+    .auth-tab-btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--brand);
+      color: var(--brand-ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .auth-form-content {
+      display: none;
+    }
+
+    .auth-form-content.active {
+      display: block;
+    }
+
+    /* Main App Layout */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: none;
+    }
+
+    .app-shell.visible {
+      display: block;
+    }
+
+    /* App Header */
+    .app-header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid var(--yellow-bright);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 12px rgba(6, 78, 59, 0.05);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-4) var(--space-6);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, #10b981 0%, var(--yellow-bright) 100%);
+      color: #064e3b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.01em;
+      color: #064e3b;
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--brand-soft);
+      color: var(--brand);
+      border: 1px solid var(--border-strong);
+    }
+
+    /* Mode Switcher Pills */
+    .mode-switch-wrapper {
+      display: flex;
+      align-items: center;
+      background: var(--yellow-soft);
+      border: 2px solid var(--yellow-border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 14px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--brand) 0%, #047857 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+    }
+
+    .mode-btn-ai.active {
+      background: linear-gradient(135deg, var(--yellow-bright) 0%, #ca8a04 100%);
+      color: #064e3b;
+      box-shadow: 0 2px 8px rgba(234, 179, 8, 0.4);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .user-profile-badge {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      background: var(--yellow-soft);
+      border: 1px solid var(--yellow-border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--warning);
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* Navigation Bar */
+    .nav-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 var(--space-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 14px 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--brand);
+    }
+
+    .nav-tab.active {
+      color: var(--brand);
+      border-bottom-color: var(--yellow-bright);
+      background: linear-gradient(to top, var(--yellow-soft) 0%, transparent 100%);
+    }
+
+    /* Buttons & Interactive Components */
+    .btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand) 0%, #047857 100%);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+    }
+
+    .btn-yellow {
+      background: linear-gradient(135deg, var(--yellow-bright) 0%, var(--yellow-glow) 100%);
+      color: #064e3b;
+    }
+
+    .btn-yellow:hover {
+      background: linear-gradient(135deg, var(--yellow-glow) 0%, #ca8a04 100%);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--yellow-soft);
+      border-color: var(--yellow-border);
+    }
+
+    .btn-ai {
+      background: linear-gradient(135deg, #059669 0%, #ca8a04 100%);
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-ai::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(60deg, transparent, rgba(255,255,255,0.25), transparent);
+      transform: rotate(30deg);
+      animation: shimmerBtn 3s infinite;
+    }
+
+    @keyframes shimmerBtn {
+      0% { transform: translateX(-100%) rotate(30deg); }
+      100% { transform: translateX(100%) rotate(30deg); }
+    }
+
+    .btn-danger-outline {
+      background: var(--surface);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--danger-soft);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* AI Mode Banner Components */
+    .ai-mode-banner {
+      background: linear-gradient(135deg, #ecfdf5 0%, #fefce8 100%);
+      border: 2px solid var(--yellow-bright);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4) var(--space-6);
+      margin-bottom: var(--space-6);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .ai-mode-banner.visible {
+      display: flex;
+    }
+
+    .ai-banner-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #064e3b;
+      margin: 0 0 2px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-banner-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin: 0;
+    }
+
+    .ai-chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .ai-chip {
+      font-size: 12px;
+      font-weight: 700;
+      background: #ffffff;
+      border: 1.5px solid var(--yellow-border);
+      color: var(--warning);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ai-chip:hover {
+      background: var(--yellow-bright);
+      color: #064e3b;
+      transform: translateY(-1px);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-6);
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .page-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0 0 4px 0;
+      letter-spacing: -0.01em;
+      color: #064e3b;
+    }
+
+    .page-desc {
+      font-size: 14px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      margin-bottom: var(--space-6);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: var(--space-4);
+      align-items: end;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .input,
+    .select,
+    .textarea {
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      width: 100%;
+      transition: all 0.15s ease;
+    }
+
+    .input:focus,
+    .select:focus,
+    .textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+    }
+
+    .input.input-error {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    .error-banner {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .error-banner.visible {
+      display: flex;
+    }
+
+    /* Board Grid & Cards */
+    .board-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--space-6);
+      align-items: start;
+    }
+
+    .board-column {
+      background: rgba(246, 251, 247, 0.85);
+      backdrop-filter: blur(6px);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+    }
+
+    .column-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-2);
+      border-bottom: 2px solid var(--yellow-bright);
+    }
+
+    .column-title {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #064e3b;
+      margin: 0;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      position: relative;
+    }
+
+    .task-card:hover {
+      border-color: var(--yellow-bright);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .task-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .task-card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      color: #064e3b;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-family: inherit;
+      transition: color 0.15s ease;
+    }
+
+    .task-card-title:hover {
+      color: var(--brand);
+    }
+
+    .task-card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .pill-priority-high {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .pill-priority-medium {
+      background: var(--yellow-soft);
+      color: var(--warning);
+      border-color: var(--yellow-border);
+    }
+
+    .pill-priority-low {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .pill-status-todo {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .pill-status-in_progress {
+      background: var(--brand-soft);
+      color: var(--brand);
+      border-color: var(--border-strong);
+    }
+
+    .pill-status-done {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .due-tag {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .due-tag.due-today {
+      color: var(--warning);
+      font-weight: 800;
+      background: var(--yellow-soft);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .due-tag.overdue {
+      color: var(--danger);
+      font-weight: 800;
+      background: var(--danger-soft);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .task-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--border);
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: var(--space-4);
+    }
+
+    /* Details View Layout */
+    .details-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+
+    @media (min-width: 900px) {
+      .details-grid {
+        grid-template-columns: 1fr 1.2fr;
+      }
+    }
+
+    .subtask-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-4) 0 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .subtask-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      transition: all 0.2s ease;
+    }
+
+    .subtask-item:hover {
+      border-color: var(--yellow-bright);
+      background: var(--yellow-soft);
+    }
+
+    .subtask-item.completed {
+      background: var(--surface-subtle);
+      opacity: 0.85;
+    }
+
+    .subtask-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .subtask-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--brand);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .subtask-checkbox:active {
+      transform: scale(1.2);
+    }
+
+    .subtask-seq {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: #064e3b;
+      background: var(--yellow-bright);
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .subtask-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .subtask-item.completed .subtask-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+      border: 2px dashed var(--yellow-border);
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: var(--yellow-soft);
+    }
+
+    .empty-state p {
+      margin: 0 0 var(--space-3) 0;
+      font-size: 14px;
+    }
+
+    .code-tag {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--yellow-soft);
+      border: 1px solid var(--yellow-border);
+      color: var(--warning);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Team Hub Components */
+    .team-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+    }
+
+    @media (min-width: 860px) {
+      .team-grid {
+        grid-template-columns: 360px 1fr;
+      }
+    }
+
+    .team-card-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .team-card-item:hover {
+      border-color: var(--yellow-bright);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .team-topic-badge {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background: var(--yellow-soft);
+      border: 1px solid var(--yellow-border);
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      margin-top: 6px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Motion Graphics Background Canvas / Orbs -->
+  <div class="bg-motion-container" aria-hidden="true">
+    <div class="motion-orb orb-1"></div>
+    <div class="motion-orb orb-2"></div>
+    <div class="motion-orb orb-3"></div>
+  </div>
+
+  <!-- AUTHENTICATION OVERLAY (Login & Sign Up Screen) -->
+  <div class="auth-overlay animated-view" id="authOverlay">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">AI</div>
+        <h2 class="auth-title">AI Task Management Assistant</h2>
+        <p class="auth-subtitle">Student Coursework &amp; Small Project Team Planner</p>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab-btn active" id="tabLogin" role="tab">Log In</button>
+        <button type="button" class="auth-tab-btn" id="tabSignup" role="tab">Sign Up</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form-content active" novalidate>
+        <div class="error-banner" id="loginError" role="alert">
+          <span id="loginErrorText">Please enter a valid Username / Owner ID and Password.</span>
+        </div>
+
+        <div class="field-group" style="margin-bottom: var(--space-4);">
+          <label for="loginOwnerInput">Username / Owner ID *</label>
+          <input type="text" id="loginOwnerInput" class="input" placeholder="e.g., student_alex" required>
+        </div>
+
+        <div class="field-group" style="margin-bottom: var(--space-6);">
+          <label for="loginPasswordInput">Password *</label>
+          <input type="password" id="loginPasswordInput" class="input" placeholder="Enter your password" required>
+        </div>
+
+        <button type="submit" class="btn btn-yellow btn-block">Enter Workspace &rarr;</button>
+      </form>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" class="auth-form-content" novalidate>
+        <div class="error-banner" id="signupError" role="alert">
+          <span id="signupErrorText">Please enter a valid full name, owner ID, and password to register.</span>
+        </div>
+
+        <div class="field-group" style="margin-bottom: var(--space-3);">
+          <label for="signupNameInput">Full Name *</label>
+          <input type="text" id="signupNameInput" class="input" placeholder="e.g., Alex Rivera" required>
+        </div>
+
+        <div class="field-group" style="margin-bottom: var(--space-3);">
+          <label for="signupOwnerInput">Create Owner ID *</label>
+          <input type="text" id="signupOwnerInput" class="input" placeholder="e.g., student_alex" required>
+        </div>
+
+        <div class="field-group" style="margin-bottom: var(--space-6);">
+          <label for="signupPasswordInput">Create Password *</label>
+          <input type="password" id="signupPasswordInput" class="input" placeholder="Enter password" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Create Account &amp; Access App</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div class="app-shell" id="appShell">
+    
+    <!-- App Header Bar -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">AI</div>
+          <div>
+            <h1 class="brand-title">AI Task Management Assistant</h1>
+            <p class="brand-subtitle">
+              <span>Student &amp; Small Team Planner</span>
+              <span class="ai-badge" title="Subtask breakdown uses a deterministic in-browser Mock AI Generator">Mock AI Generator</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <!-- Dual Workspace Mode Switcher Toggle (Standard Mode vs AI Copilot Mode) -->
+          <div class="mode-switch-wrapper" id="modeToggle">
+            <button type="button" class="mode-btn active" id="btnStandardMode">⚡ Standard Mode</button>
+            <button type="button" class="mode-btn mode-btn-ai" id="btnAiMode">🤖 AI Copilot Mode</button>
+          </div>
+
+          <div class="user-profile-badge">
+            <span class="user-avatar" id="userAvatar">A</span>
+            <span id="activeUserLabel">user</span>
+          </div>
+
+          <button type="button" class="btn btn-danger-outline btn-sm" id="logoutBtn">Log Out</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs (5 Core Views) -->
+    <nav class="nav-bar" aria-label="Primary Views">
+      <div class="nav-inner">
+        <div class="nav-tabs" role="tablist">
+          <button type="button" class="nav-tab active" data-view="board" role="tab" aria-selected="true" id="navBoard">
+            1. Task Board
+          </button>
+          <button type="button" class="nav-tab" data-view="new" role="tab" aria-selected="false" id="navNew">
+            2. New Task
+          </button>
+          <button type="button" class="nav-tab" data-view="details" role="tab" aria-selected="false" id="navDetails">
+            3. Task Details
+          </button>
+          <button type="button" class="nav-tab" data-view="today" role="tab" aria-selected="false" id="navToday">
+            4. Today Focus
+          </button>
+          <button type="button" class="nav-tab" data-view="team" role="tab" aria-selected="false" id="navTeam">
+            5. Team Hub &amp; Deadlines
+          </button>
+        </div>
+        <div>
+          <button type="button" class="btn btn-yellow btn-sm" id="quickNewTaskBtn">+ Create Task</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content Region -->
+    <main class="main-container">
+
+      <!-- VIEW 1: TASK BOARD -->
+      <section class="view-section active animated-view" id="view-board" aria-labelledby="navBoard">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Task Board</h2>
+            <p class="page-desc">Overview of tasks scoped strictly to <code class="code-tag" id="boardOwnerLabel">user</code>, grouped by status and filterable by priority and due date.</p>
+          </div>
+        </div>
+
+        <!-- AI Mode Banner for View 1: Task Board (Smart Priority & Workload Predictor) -->
+        <div class="ai-mode-banner" id="aiBoardBanner">
+          <div>
+            <div class="ai-banner-title">🤖 AI Workload &amp; Risk Optimizer</div>
+            <p class="ai-banner-desc">AI has analyzed your task stack for bottlenecks, due date risks, and priority sequence.</p>
+            <div class="ai-chip-group">
+              <span class="ai-chip js-ai-action-sort">⚡ AI Auto-Prioritize Board</span>
+              <span class="ai-chip js-ai-action-risk">⚠️ Flag Overdue Risks</span>
+              <span class="ai-chip js-ai-action-suggest">💡 Suggest Next Actionable Task</span>
+            </div>
+            <div id="aiOptNotification" style="display:none; margin-top:8px; font-size:12px; font-weight:700; color:#064e3b; background:#fde047; padding:4px 10px; border-radius:6px;"></div>
+          </div>
+          <button type="button" class="btn btn-yellow btn-sm js-ai-action-sort">Run AI Optimization &rarr;</button>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar" aria-label="Task Board Filters">
+          <div class="field-group">
+            <label for="filterStatus">Filter by Status</label>
+            <select id="filterStatus" class="select">
+              <option value="all">All Statuses</option>
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Done</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="filterPriority">Filter by Priority</label>
+            <select id="filterPriority" class="select">
+              <option value="all">All Priorities</option>
+              <option value="high">High Priority</option>
+              <option value="medium">Medium Priority</option>
+              <option value="low">Low Priority</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="filterDue">Filter by Due Date</label>
+            <select id="filterDue" class="select">
+              <option value="all">All Due Dates</option>
+              <option value="today">Due Today</option>
+              <option value="overdue">Overdue</option>
+              <option value="upcoming">Upcoming (Future)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="sortDue">Sort Order</label>
+            <select id="sortDue" class="select">
+              <option value="due_asc">Due Date (Earliest First)</option>
+              <option value="priority_desc">Priority (High to Low)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="board-columns" id="boardColumnsContainer">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 2: NEW TASK -->
+      <section class="view-section animated-view" id="view-new" aria-labelledby="navNew">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Create New Task</h2>
+            <p class="page-desc">Add an assignment or project deliverable for <code class="code-tag" id="newOwnerLabel">user</code>.</p>
+          </div>
+        </div>
+
+        <!-- AI Mode Banner for View 2: New Task (Task Generator & Draft Assistant) -->
+        <div class="ai-mode-banner" id="aiNewBanner">
+          <div>
+            <div class="ai-banner-title">✨ AI One-Click Task Generator</div>
+            <p class="ai-banner-desc">Select a preset coursework goal to let AI auto-generate complete title, rubric requirements, and recommended priority.</p>
+            <div class="ai-chip-group">
+              <button type="button" class="ai-chip js-ai-preset" data-preset="cs_lab">💻 CS Systems Lab</button>
+              <button type="button" class="ai-chip js-ai-preset" data-preset="ieee_paper">📄 IEEE Research Paper</button>
+              <button type="button" class="ai-chip js-ai-preset" data-preset="capstone_sprint">🚀 Capstone Sprint Milestone</button>
+              <button type="button" class="ai-chip js-ai-preset" data-preset="exam_prep">📚 Midterm Exam Prep</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card form-container">
+          <form id="newTaskForm" class="form-grid" novalidate>
+            <div class="error-banner" id="newTaskError" role="alert">
+              <span>Validation Error: Task title cannot be blank or whitespace-only. Please provide a valid title.</span>
+            </div>
+
+            <div class="field-group">
+              <label for="taskTitleInput">Task Title *</label>
+              <input type="text" id="taskTitleInput" class="input" placeholder="e.g., Operating Systems Kernel Memory Paging Lab" required>
+            </div>
+
+            <div class="field-group">
+              <label for="taskDescInput">Description &amp; Requirements</label>
+              <textarea id="taskDescInput" class="textarea" placeholder="Describe the assignment scope, deliverables, rubric items, or team milestones..."></textarea>
+            </div>
+
+            <div class="form-row-2">
+              <div class="field-group">
+                <label for="taskDueInput">Due Date (<code>due_at</code>) *</label>
+                <input type="date" id="taskDueInput" class="input" required>
+              </div>
+
+              <div class="field-group">
+                <label for="taskPriorityInput">Priority *</label>
+                <select id="taskPriorityInput" class="select">
+                  <option value="high">High</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="taskStatusInput">Initial Status</label>
+              <select id="taskStatusInput" class="select">
+                <option value="todo" selected>To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="done">Done</option>
+              </select>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-2);">
+              <button type="button" class="btn btn-secondary" id="cancelNewTaskBtn">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="submitNewTaskBtn">Create Task</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- VIEW 3: TASK DETAILS -->
+      <section class="view-section animated-view" id="view-details" aria-labelledby="navDetails">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Task Details &amp; Subtask Breakdown</h2>
+            <p class="page-desc">Inspect task properties, manage sequential subtasks, or run the clearly labelled Mock AI Subtask Generator.</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <label for="detailTaskSelector" style="font-size: 13px; font-weight: 700; color: var(--ink-secondary);">Select Task:</label>
+            <select id="detailTaskSelector" class="select" style="width: auto; min-width: 240px;"></select>
+          </div>
+        </div>
+
+        <!-- AI Mode Banner for View 3: Task Details (Deep Execution Assistant & Copilot) -->
+        <div class="ai-mode-banner" id="aiDetailsBanner">
+          <div>
+            <div class="ai-banner-title">🤖 AI Execution Copilot &amp; Study Assistant</div>
+            <p class="ai-banner-desc">Use AI Copilot to generate structured execution outlines, estimate effort hours, or synthesize step-by-step roadmaps.</p>
+            <div class="ai-chip-group">
+              <button type="button" class="ai-chip js-ai-details-action" data-action="outline">🧠 Generate Execution Outline</button>
+              <button type="button" class="ai-chip js-ai-details-action" data-action="estimate">⏱️ Estimate Time &amp; Risk</button>
+              <button type="button" class="ai-chip js-ai-details-action" data-action="template">📝 Draft Deliverable Template</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="taskDetailsContainer">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 4: TODAY FOCUS -->
+      <section class="view-section animated-view" id="view-today" aria-labelledby="navToday">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Today Focus</h2>
+            <p class="page-desc">Filtered view highlighting unfinished tasks due today (<code class="code-tag" id="todayDateLabel"></code>) or high-priority items needing immediate attention for <code class="code-tag" id="todayOwnerLabel">user</code>.</p>
+          </div>
+          <div class="field-group" style="min-width: 220px;">
+            <label for="todayFilterMode">Focus Mode Filter</label>
+            <select id="todayFilterMode" class="select">
+              <option value="both">Due Today OR High Priority</option>
+              <option value="due_today">Strictly Due Today</option>
+              <option value="high_priority">Strictly High Priority</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- AI Mode Banner for View 4: Today Focus (AI Time Blocking Schedule) -->
+        <div class="ai-mode-banner" id="aiTodayBanner">
+          <div>
+            <div class="ai-banner-title">🤖 AI Time-Blocked Focus Schedule</div>
+            <p class="ai-banner-desc">AI has structured your day into optimized focus blocks based on priority weight and impending deadlines.</p>
+          </div>
+        </div>
+
+        <div id="todayFocusContainer" class="task-list">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 5: TEAM HUB & COMBINED DEADLINES -->
+      <section class="view-section animated-view" id="view-team" aria-labelledby="navTeam">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title">Team Hub &amp; Combined Deadlines</h2>
+            <p class="page-desc">Create or join project teams using team access codes, explore available team topics, and view combined member deadlines.</p>
+          </div>
+        </div>
+
+        <!-- AI Mode Banner for View 5: Team Hub (AI Collaboration Intelligence) -->
+        <div class="ai-mode-banner" id="aiTeamBanner">
+          <div>
+            <div class="ai-banner-title">🤖 AI Team Workload &amp; Collaboration Intelligence</div>
+            <p class="ai-banner-desc">AI monitors connected team workloads to prevent burnout and balance tasks.</p>
+            <div class="ai-chip-group">
+              <span class="ai-chip js-ai-team-action" data-act="balance">📊 AI Workload Check</span>
+              <span class="ai-chip js-ai-team-action" data-act="digest">📝 Generate AI Team Digest</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="team-grid">
+          <!-- Left Column: Create Team, Join with Code & Available Teams List -->
+          <div class="card">
+            <h3 style="margin: 0 0 var(--space-3) 0; font-size: 18px; color: #064e3b;">Team Connection &amp; Access</h3>
+            
+            <!-- Create Team Form -->
+            <form id="createTeamForm" style="margin-bottom: var(--space-5);">
+              <div class="field-group" style="margin-bottom: 8px;">
+                <label for="teamNameInput">Create New Team Name *</label>
+                <input type="text" id="teamNameInput" class="input" placeholder="e.g. Capstone Group B" required>
+              </div>
+              <div class="field-group" style="margin-bottom: 8px;">
+                <label for="teamIdInput">Unique Team ID *</label>
+                <input type="text" id="teamIdInput" class="input" placeholder="e.g. capstone_b_2026" required>
+              </div>
+              <div class="field-group" style="margin-bottom: 8px;">
+                <label for="teamTopicInput">Project Topic / Focus *</label>
+                <input type="text" id="teamTopicInput" class="input" placeholder="e.g. Raft Consensus &amp; Distributed Systems" required>
+              </div>
+              <div class="field-group" style="margin-bottom: 12px;">
+                <label for="teamCodeInput">Create Team Access Code *</label>
+                <input type="text" id="teamCodeInput" class="input" placeholder="e.g. CAP2026" required>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm btn-block">+ Create Team</button>
+            </form>
+
+            <!-- Join Existing Team Form (Using Team Access Code) -->
+            <div style="border-top: 1px solid var(--border); padding-top: var(--space-4); margin-bottom: var(--space-5);">
+              <h4 style="margin: 0 0 10px 0; font-size: 14px; color: #064e3b;">Join Existing Team with Code</h4>
+              <form id="joinTeamForm">
+                <div class="field-group" style="margin-bottom: 8px;">
+                  <label for="joinTeamIdInput">Target Team ID *</label>
+                  <input type="text" id="joinTeamIdInput" class="input" placeholder="Enter Team ID..." required>
+                </div>
+                
+                <div class="field-group" style="margin-bottom: 12px;">
+                  <label for="joinTeamCodeInput">Team Access Code * (asked from team members)</label>
+                  <input type="text" id="joinTeamCodeInput" class="input" placeholder="Enter code received from team..." required>
+                </div>
+
+                <button type="submit" class="btn btn-yellow btn-sm btn-block">Send Code &amp; Connect to Team</button>
+              </form>
+            </div>
+
+            <!-- Available Teams Directory (Team ID, Topic & Number of Members) -->
+            <div style="border-top: 1px solid var(--border); padding-top: var(--space-4);">
+              <h4 style="margin: 0 0 12px 0; font-size: 14px; color: #064e3b; display: flex; align-items: center; justify-content: space-between;">
+                <span>Available Teams to Join</span>
+                <span class="code-tag" id="teamCountTag">0 Teams</span>
+              </h4>
+              <div id="availableTeamsContainer">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Combined Member Deadlines Dashboard -->
+          <div class="card">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-4); padding-bottom: var(--space-3); border-bottom: 2px solid var(--yellow-bright);">
+              <div>
+                <h3 style="margin: 0; font-size: 18px; color: #064e3b;">Combined Team Member Deadlines</h3>
+                <p style="margin: 2px 0 0 0; font-size: 13px; color: var(--muted);">Unified schedule of all connected team members for the selected group.</p>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <label for="teamFilterSelect" style="font-size: 12px; font-weight: 700; color: var(--ink-secondary);">Select Team Group:</label>
+                <select id="teamFilterSelect" class="select" style="width: auto; padding: 6px 10px; font-size: 13px;"></select>
+              </div>
+            </div>
+
+            <div id="combinedDeadlinesContainer" class="task-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Helper for YYYY-MM-DD local date formatting
+      function getTodayISO() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      function getOffsetDateISO(daysOffset) {
+        const d = new Date();
+        d.setDate(d.getDate() + daysOffset);
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      const TODAY_ISO = getTodayISO();
+      const STORAGE_KEY = 'ai_task_assistant_relational_db_v6';
+      const TEAMS_KEY = 'ai_task_assistant_teams_v6';
+      const ACCOUNTS_KEY = 'ai_task_assistant_registered_accounts_v6';
+      const AUTH_KEY = 'ai_task_assistant_auth_session_v6';
+      const MODE_KEY = 'ai_task_assistant_app_mode_v6';
+
+      // Application State
+      let isAuthenticated = false;
+      let currentOwnerId = '';
+      let currentView = 'board';
+      let appMode = 'standard'; // 'standard' | 'ai'
+      let selectedTaskId = null;
+      let knownAccounts = [];
+      let teams = [];
+
+      // Relational Tables in Memory
+      let db = {
+        tasks: [],
+        subtasks: []
+      };
+
+      // Persona Configured Credentials
+      const PERSONA = {
+        ownerId: 'aashish_c',
+        name: 'Aashish Chaudhary',
+        password: 'Aashish@2026'
+      };
+
+      function saveDb() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        } catch (e) {}
+      }
+
+      function seedPersonaWorkspace() {
+        // Pre-loaded realistic coursework deliverables for aashish_c persona
+        const personaTasks = [
+          {
+            id: 'task_aashish_1',
+            owner_id: PERSONA.ownerId,
+            title: 'CS402 Distributed Systems Raft Consensus Lab & Benchmark Report',
+            description: 'Implement leader election, heartbeat RPC assertions, and 5-node partition stress test simulation.',
+            due_at: TODAY_ISO,
+            priority: 'high',
+            status: 'in_progress'
+          },
+          {
+            id: 'task_aashish_2',
+            owner_id: PERSONA.ownerId,
+            title: 'Deep Learning ResNet Computer Vision Model Optimization',
+            description: 'Implement residual skip connections, layer normalization, and evaluate ImageNet top-1 accuracy.',
+            due_at: getOffsetDateISO(2),
+            priority: 'high',
+            status: 'todo'
+          },
+          {
+            id: 'task_aashish_3',
+            owner_id: PERSONA.ownerId,
+            title: 'Database Systems B+ Tree Buffer Manager & Concurrency Tests',
+            description: 'Write split and merge algorithms for page manager and validate lock table invariants.',
+            due_at: getOffsetDateISO(4),
+            priority: 'medium',
+            status: 'todo'
+          },
+          {
+            id: 'task_aashish_4',
+            owner_id: PERSONA.ownerId,
+            title: 'Software Architecture OpenAPI Spec & Auth Peer Review',
+            description: 'Audit microservice endpoint contracts, OAuth2 JWT flow, and publish OpenAPI v3 documentation.',
+            due_at: getOffsetDateISO(-2),
+            priority: 'low',
+            status: 'done'
+          },
+          // Teammate tasks for combined deadlines view
+          {
+            id: 'task_team_sam_1',
+            owner_id: 'sam_dev',
+            title: 'Multi-Agent Orchestration Benchmark Harness',
+            description: 'Execute latency profiling across 100 concurrent agent worker threads.',
+            due_at: getOffsetDateISO(1),
+            priority: 'high',
+            status: 'in_progress'
+          },
+          {
+            id: 'task_team_priya_1',
+            owner_id: 'priya_nair',
+            title: 'Real-Time Telemetry & Visual Dashboard UI',
+            description: 'Integrate WebSockets stream for real-time task queue status visualization.',
+            due_at: getOffsetDateISO(3),
+            priority: 'medium',
+            status: 'todo'
+          }
+        ];
+
+        const personaSubtasks = [
+          {
+            id: 'sub_aashish_1',
+            task_id: 'task_aashish_1',
+            title: 'Deconstruct specification and set up 5-node cluster harness',
+            completed: true,
+            sequence: 1
+          },
+          {
+            id: 'sub_aashish_2',
+            task_id: 'task_aashish_1',
+            title: 'Implement leader election timer and heartbeat RPC assertions',
+            completed: true,
+            sequence: 2
+          },
+          {
+            id: 'sub_aashish_3',
+            task_id: 'task_aashish_1',
+            title: 'Simulate network partition stress test and capture latency',
+            completed: false,
+            sequence: 3
+          },
+          {
+            id: 'sub_aashish_4',
+            task_id: 'task_aashish_1',
+            title: 'Draft IEEE section 4 performance analysis and export submission',
+            completed: false,
+            sequence: 4
+          }
+        ];
+
+        db.tasks.push(...personaTasks);
+        db.subtasks.push(...personaSubtasks);
+        saveDb();
+      }
+
+      function loadDb() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.subtasks)) {
+              db = parsed;
+              // Check if persona tasks exist, if not seed them
+              if (!db.tasks.some(t => t.owner_id === PERSONA.ownerId)) {
+                seedPersonaWorkspace();
+              }
+              return;
+            }
+          }
+        } catch (e) {}
+        
+        db = { tasks: [], subtasks: [] };
+        seedPersonaWorkspace();
+      }
+
+      function loadKnownAccounts() {
+        try {
+          const raw = localStorage.getItem(ACCOUNTS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              knownAccounts = parsed;
+            }
+          }
+        } catch (e) {}
+
+        // Ensure persona account is registered
+        if (!knownAccounts.some(a => a.ownerId === PERSONA.ownerId)) {
+          knownAccounts.push(PERSONA);
+          saveKnownAccounts();
+        }
+      }
+
+      function saveKnownAccounts() {
+        try {
+          localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(knownAccounts));
+        } catch (e) {}
+      }
+
+      function registerAccount(ownerId, name, password) {
+        const cleanOwner = ownerId.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+        let existing = knownAccounts.find(a => a.ownerId === cleanOwner);
+        if (!existing) {
+          existing = { ownerId: cleanOwner, name: name || cleanOwner, password: password || 'pass123' };
+          knownAccounts.push(existing);
+        } else {
+          if (name) existing.name = name;
+          if (password) existing.password = password;
+        }
+        saveKnownAccounts();
+        return cleanOwner;
+      }
+
+      function loadTeams() {
+        try {
+          const raw = localStorage.getItem(TEAMS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              teams = parsed;
+              return;
+            }
+          }
+        } catch (e) {}
+        
+        // Seed Persona Team
+        teams = [
+          {
+            id: 'capstone_alpha_2026',
+            name: 'Capstone Group Alpha',
+            topic: 'Autonomous Multi-Agent System & Real-Time Orchestration',
+            code: 'ALPHA2026',
+            createdBy: PERSONA.ownerId,
+            members: [PERSONA.ownerId, 'sam_dev', 'priya_nair']
+          }
+        ];
+        saveTeams();
+      }
+
+      function saveTeams() {
+        try {
+          localStorage.setItem(TEAMS_KEY, JSON.stringify(teams));
+        } catch (e) {}
+      }
+
+      function loadMode() {
+        try {
+          const saved = localStorage.getItem(MODE_KEY);
+          if (saved === 'ai' || saved === 'standard') {
+            appMode = saved;
+          }
+        } catch (e) {}
+      }
+
+      function saveMode() {
+        try {
+          localStorage.setItem(MODE_KEY, appMode);
+        } catch (e) {}
+      }
+
+      // Relational Data Access Layer
+      const Repository = {
+        getTasksByOwner(ownerId) {
+          return db.tasks.filter(t => t.owner_id === ownerId);
+        },
+
+        getTaskByIdForOwner(taskId, ownerId) {
+          return db.tasks.find(t => t.id === taskId && t.owner_id === ownerId) || null;
+        },
+
+        createTask(ownerId, payload) {
+          const cleanTitle = typeof payload.title === 'string' ? payload.title.trim() : '';
+          if (!cleanTitle) {
+            return { ok: false, error: 'Task title cannot be blank or whitespace-only.' };
+          }
+          const newTask = {
+            id: 'task_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            owner_id: ownerId,
+            title: cleanTitle,
+            description: (payload.description || '').trim(),
+            due_at: payload.due_at || TODAY_ISO,
+            priority: ['high', 'medium', 'low'].includes(payload.priority) ? payload.priority : 'medium',
+            status: ['todo', 'in_progress', 'done'].includes(payload.status) ? payload.status : 'todo'
+          };
+          db.tasks.push(newTask);
+          saveDb();
+          return { ok: true, task: newTask };
+        },
+
+        updateTaskForOwner(taskId, ownerId, updates) {
+          const task = this.getTaskByIdForOwner(taskId, ownerId);
+          if (!task) {
+            return { ok: false, error: 'Permission denied or task not found for this owner_id.' };
+          }
+          if (updates.title !== undefined) {
+            const cleanTitle = String(updates.title).trim();
+            if (!cleanTitle) {
+              return { ok: false, error: 'Task title cannot be blank or whitespace-only.' };
+            }
+            task.title = cleanTitle;
+          }
+          if (updates.priority && ['high', 'medium', 'low'].includes(updates.priority)) {
+            task.priority = updates.priority;
+          }
+          if (updates.status && ['todo', 'in_progress', 'done'].includes(updates.status)) {
+            task.status = updates.status;
+          }
+          if (updates.due_at) {
+            task.due_at = updates.due_at;
+          }
+          if (updates.description !== undefined) {
+            task.description = String(updates.description).trim();
+          }
+          saveDb();
+          return { ok: true, task };
+        },
+
+        deleteTaskForOwner(taskId, ownerId) {
+          const task = this.getTaskByIdForOwner(taskId, ownerId);
+          if (!task) {
+            return { ok: false, error: 'Permission denied.' };
+          }
+          db.tasks = db.tasks.filter(t => !(t.id === taskId && t.owner_id === ownerId));
+          db.subtasks = db.subtasks.filter(s => s.task_id !== taskId);
+          saveDb();
+          return { ok: true };
+        },
+
+        getSubtasksForTask(taskId, ownerId) {
+          return db.subtasks
+            .filter(s => s.task_id === taskId)
+            .sort((a, b) => a.sequence - b.sequence);
+        },
+
+        addSubtaskForTask(taskId, ownerId, title) {
+          const task = this.getTaskByIdForOwner(taskId, ownerId);
+          if (!task) return { ok: false, error: 'Permission denied.' };
+          const cleanTitle = String(title || '').trim();
+          if (!cleanTitle) return { ok: false, error: 'Subtask title cannot be empty.' };
+
+          const existing = this.getSubtasksForTask(taskId, ownerId);
+          const nextSeq = existing.length > 0 ? Math.max(...existing.map(s => s.sequence)) + 1 : 1;
+
+          const sub = {
+            id: 'sub_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+            task_id: taskId,
+            title: cleanTitle,
+            completed: false,
+            sequence: nextSeq
+          };
+          db.subtasks.push(sub);
+          saveDb();
+          return { ok: true, subtask: sub };
+        },
+
+        toggleSubtaskForOwner(subtaskId, ownerId) {
+          const sub = db.subtasks.find(s => s.id === subtaskId);
+          if (!sub) return { ok: false, error: 'Subtask not found.' };
+          const parentTask = this.getTaskByIdForOwner(sub.task_id, ownerId);
+          if (!parentTask) return { ok: false, error: 'Permission denied for this owner_id.' };
+
+          sub.completed = !sub.completed;
+          saveDb();
+          return { ok: true, subtask: sub };
+        }
+      };
+
+      // Mock AI Subtask Generator
+      function generateMockAISubtasks(task) {
+        const cleanTitle = task.title.trim();
+        const desc = (task.description || '').trim();
+        const combined = (cleanTitle + ' ' + desc).toLowerCase();
+
+        let generatedTitles = [];
+
+        if (combined.includes('paper') || combined.includes('report') || combined.includes('essay') || combined.includes('rubric')) {
+          generatedTitles = [
+            `Review prompt rubric and define thesis/scope for "${cleanTitle}"`,
+            `Gather primary references, data tables, and supporting evidence`,
+            `Draft core technical sections and integrate figures/examples`,
+            `Perform peer/self-review against grading criteria and refine clarity`,
+            `Format citations, verify layout requirements, and export final submission`
+          ];
+        } else if (combined.includes('code') || combined.includes('implement') || combined.includes('lab') || combined.includes('tree') || combined.includes('api') || combined.includes('kernel')) {
+          generatedTitles = [
+            `Deconstruct specification and set up local test harness for "${cleanTitle}"`,
+            `Define core data structures, interfaces, and edge-case invariants`,
+            `Implement primary module logic with incremental unit assertions`,
+            `Run concurrency/regression benchmarks and resolve failing cases`,
+            `Document implementation assumptions and package deliverables`
+          ];
+        } else {
+          generatedTitles = [
+            `Break down requirements and acceptance criteria for "${cleanTitle}"`,
+            desc ? `Execute phase 1: ${desc.slice(0, 70)}${desc.length > 70 ? '...' : ''}` : `Prepare initial draft and foundational materials`,
+            `Review progress, validate completeness, and resolve blockers`,
+            `Finalize deliverable quality check before ${task.due_at}`
+          ];
+        }
+
+        const existing = Repository.getSubtasksForTask(task.id, task.owner_id);
+        let nextSeq = existing.length > 0 ? Math.max(...existing.map(s => s.sequence)) + 1 : 1;
+
+        const created = [];
+        generatedTitles.slice(0, 5).forEach(stepTitle => {
+          const sub = {
+            id: 'sub_ai_' + Date.now() + '_' + Math.floor(Math.random() * 100000) + '_' + nextSeq,
+            task_id: task.id,
+            title: stepTitle,
+            completed: false,
+            sequence: nextSeq++
+          };
+          db.subtasks.push(sub);
+          created.push(sub);
+        });
+
+        saveDb();
+        return created;
+      }
+
+      function showAiOptNotification(msg) {
+        const notif = document.getElementById('aiOptNotification');
+        if (notif) {
+          notif.textContent = msg;
+          notif.style.display = 'inline-block';
+          setTimeout(() => {
+            notif.style.display = 'none';
+          }, 3500);
+        }
+      }
+
+      // UI Formatting Helpers
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatStatusLabel(status) {
+        if (status === 'in_progress') return 'In Progress';
+        if (status === 'done') return 'Done';
+        return 'To Do';
+      }
+
+      function formatPriorityLabel(priority) {
+        if (priority === 'high') return 'High Priority';
+        if (priority === 'low') return 'Low Priority';
+        return 'Medium Priority';
+      }
+
+      function getDueBadgeHtml(dueAt, status) {
+        if (status === 'done') {
+          return `<span class="due-tag">Due ${escapeHtml(dueAt)}</span>`;
+        }
+        if (dueAt === TODAY_ISO) {
+          return `<span class="due-tag due-today">Due Today (${escapeHtml(dueAt)})</span>`;
+        }
+        if (dueAt < TODAY_ISO) {
+          return `<span class="due-tag overdue">Overdue (${escapeHtml(dueAt)})</span>`;
+        }
+        return `<span class="due-tag">Due ${escapeHtml(dueAt)}</span>`;
+      }
+
+      // Auth Controller
+      function authenticateUser(ownerId) {
+        currentOwnerId = ownerId;
+        isAuthenticated = true;
+        
+        try {
+          localStorage.setItem(AUTH_KEY, JSON.stringify({ ownerId: currentOwnerId, loggedInAt: Date.now() }));
+        } catch (e) {}
+
+        document.getElementById('authOverlay').classList.add('hidden');
+        document.getElementById('appShell').classList.add('visible');
+
+        // Update Header UI
+        document.getElementById('activeUserLabel').textContent = currentOwnerId;
+        document.getElementById('userAvatar').textContent = currentOwnerId.charAt(0).toUpperCase();
+        
+        switchView('board');
+      }
+
+      function logoutUser() {
+        isAuthenticated = false;
+        try {
+          localStorage.removeItem(AUTH_KEY);
+        } catch (e) {}
+
+        document.getElementById('loginPasswordInput').value = '';
+        document.getElementById('signupPasswordInput').value = '';
+
+        document.getElementById('appShell').classList.remove('visible');
+        document.getElementById('authOverlay').classList.remove('hidden');
+      }
+
+      function checkExistingSession() {
+        try {
+          const raw = localStorage.getItem(AUTH_KEY);
+          if (raw) {
+            const session = JSON.parse(raw);
+            if (session && session.ownerId) {
+              authenticateUser(session.ownerId);
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Mode Switcher Control
+      function setMode(mode) {
+        appMode = mode;
+        saveMode();
+
+        const btnStd = document.getElementById('btnStandardMode');
+        const btnAi = document.getElementById('btnAiMode');
+        
+        btnStd.classList.toggle('active', appMode === 'standard');
+        btnAi.classList.toggle('active', appMode === 'ai');
+
+        // Update visibility of AI Mode banners across all 5 views
+        const isAi = appMode === 'ai';
+        ['aiBoardBanner', 'aiNewBanner', 'aiDetailsBanner', 'aiTodayBanner', 'aiTeamBanner'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.toggle('visible', isAi);
+          }
+        });
+
+        renderAll();
+      }
+
+      // Navigation Control
+      function switchView(viewName, optionalTaskId) {
+        currentView = viewName;
+        if (optionalTaskId) {
+          selectedTaskId = optionalTaskId;
+        }
+
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+          const isMatch = tab.getAttribute('data-view') === viewName;
+          tab.classList.toggle('active', isMatch);
+          tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.toggle('active', sec.id === `view-${viewName}`);
+        });
+
+        renderAll();
+      }
+
+      // Render View 1: Task Board
+      function renderTaskBoard() {
+        document.getElementById('boardOwnerLabel').textContent = currentOwnerId;
+        const ownerTasks = Repository.getTasksByOwner(currentOwnerId);
+        const container = document.getElementById('boardColumnsContainer');
+
+        const statusFilter = document.getElementById('filterStatus').value;
+        const priorityFilter = document.getElementById('filterPriority').value;
+        const dueFilter = document.getElementById('filterDue').value;
+        const sortOrder = document.getElementById('sortDue').value;
+
+        let filteredTasks = [...ownerTasks];
+
+        if (statusFilter !== 'all') {
+          filteredTasks = filteredTasks.filter(t => t.status === statusFilter);
+        }
+        if (priorityFilter !== 'all') {
+          filteredTasks = filteredTasks.filter(t => t.priority === priorityFilter);
+        }
+        if (dueFilter === 'today') {
+          filteredTasks = filteredTasks.filter(t => t.due_at === TODAY_ISO);
+        } else if (dueFilter === 'overdue') {
+          filteredTasks = filteredTasks.filter(t => t.due_at < TODAY_ISO && t.status !== 'done');
+        } else if (dueFilter === 'upcoming') {
+          filteredTasks = filteredTasks.filter(t => t.due_at > TODAY_ISO);
+        }
+
+        const priorityWeight = { high: 3, medium: 2, low: 1 };
+        filteredTasks.sort((a, b) => {
+          if (sortOrder === 'priority_desc') {
+            const diff = (priorityWeight[b.priority] || 0) - (priorityWeight[a.priority] || 0);
+            return diff !== 0 ? diff : a.due_at.localeCompare(b.due_at);
+          }
+          return a.due_at.localeCompare(b.due_at);
+        });
+
+        const columns = [
+          { key: 'todo', title: 'To Do' },
+          { key: 'in_progress', title: 'In Progress' },
+          { key: 'done', title: 'Done' }
+        ];
+
+        const visibleColumns = statusFilter === 'all'
+          ? columns
+          : columns.filter(c => c.key === statusFilter);
+
+        container.style.gridTemplateColumns = 'repeat(auto-fit, minmax(300px, 1fr))';
+
+        container.innerHTML = visibleColumns.map(col => {
+          const colTasks = filteredTasks.filter(t => t.status === col.key);
+          const cardsHtml = colTasks.length === 0
+            ? `<div class="empty-state">
+                <p>No tasks in ${escapeHtml(col.title)} matching current filters.</p>
+                <button type="button" class="btn btn-primary btn-sm js-create-task-btn">+ Create Task</button>
+               </div>`
+            : colTasks.map(task => {
+                const subtasks = Repository.getSubtasksForTask(task.id, currentOwnerId);
+                const subSummary = subtasks.length > 0
+                  ? `<span class="code-tag">${subtasks.filter(s => s.completed).length}/${subtasks.length} steps</span>`
+                  : `<span class="code-tag">No subtasks yet</span>`;
+
+                const aiBadgeHtml = appMode === 'ai'
+                  ? `<span class="pill pill-priority-high" style="background: #fef08a; color: #854d0e; border-color: #fde047;">🤖 AI Rec: Priority 1</span>`
+                  : '';
+
+                return `
+                  <article class="task-card" data-task-id="${escapeHtml(task.id)}">
+                    <div class="task-card-top">
+                      <button type="button" class="task-card-title js-open-details" data-task-id="${escapeHtml(task.id)}">
+                        ${escapeHtml(task.title)}
+                      </button>
+                    </div>
+                    ${task.description ? `<p class="task-card-desc">${escapeHtml(task.description)}</p>` : ''}
+                    <div class="task-meta">
+                      <span class="pill pill-priority-${escapeHtml(task.priority)}">${escapeHtml(formatPriorityLabel(task.priority))}</span>
+                      ${getDueBadgeHtml(task.due_at, task.status)}
+                      ${subSummary}
+                      ${aiBadgeHtml}
+                    </div>
+                    <div class="task-card-actions">
+                      <select class="select js-quick-status" data-task-id="${escapeHtml(task.id)}" aria-label="Change status for ${escapeHtml(task.title)}" style="padding: 4px 8px; font-size: 12px; width: auto;">
+                        <option value="todo" ${task.status === 'todo' ? 'selected' : ''}>To Do</option>
+                        <option value="in_progress" ${task.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                        <option value="done" ${task.status === 'done' ? 'selected' : ''}>Done</option>
+                      </select>
+                      <button type="button" class="btn btn-secondary btn-sm js-open-details" data-task-id="${escapeHtml(task.id)}">
+                        Details &amp; AI Steps &rarr;
+                      </button>
+                    </div>
+                  </article>
+                `;
+              }).join('');
+
+          return `
+            <div class="board-column">
+              <div class="column-header">
+                <h3 class="column-title">${escapeHtml(col.title)}</h3>
+              </div>
+              <div class="task-list">
+                ${cardsHtml}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render View 2: New Task
+      function renderNewTaskView() {
+        document.getElementById('newOwnerLabel').textContent = currentOwnerId;
+        const dueInput = document.getElementById('taskDueInput');
+        if (!dueInput.value) {
+          dueInput.value = TODAY_ISO;
+        }
+      }
+
+      // Render View 3: Task Details
+      function renderTaskDetailsView() {
+        const ownerTasks = Repository.getTasksByOwner(currentOwnerId);
+        const selector = document.getElementById('detailTaskSelector');
+        const container = document.getElementById('taskDetailsContainer');
+
+        if (ownerTasks.length === 0) {
+          selector.innerHTML = `<option value="">No tasks available</option>`;
+          container.innerHTML = `
+            <div class="empty-state">
+              <p>No tasks exist for workspace <code class="code-tag">${escapeHtml(currentOwnerId)}</code>.</p>
+              <button type="button" class="btn btn-primary btn-sm" id="emptyCreateTaskBtn">+ Create First Task</button>
+            </div>
+          `;
+          const btn = document.getElementById('emptyCreateTaskBtn');
+          if (btn) btn.addEventListener('click', () => switchView('new'));
+          return;
+        }
+
+        if (!selectedTaskId || !ownerTasks.some(t => t.id === selectedTaskId)) {
+          selectedTaskId = ownerTasks[0].id;
+        }
+
+        selector.innerHTML = ownerTasks.map(t => `
+          <option value="${escapeHtml(t.id)}" ${t.id === selectedTaskId ? 'selected' : ''}>
+            ${escapeHtml(t.title)} (${escapeHtml(t.due_at)})
+          </option>
+        `).join('');
+
+        const task = Repository.getTaskByIdForOwner(selectedTaskId, currentOwnerId);
+        const subtasks = Repository.getSubtasksForTask(task.id, currentOwnerId);
+
+        const subtasksHtml = subtasks.length === 0
+          ? `<div class="empty-state">
+              <p>No subtasks broken down yet for this assignment.</p>
+              <p style="font-size: 12px;">Click <strong>"AI Break Down Task (Mock AI)"</strong> above to generate 3–6 sequential steps automatically.</p>
+            </div>`
+          : `<ul class="subtask-list">
+              ${subtasks.map(sub => `
+                <li class="subtask-item ${sub.completed ? 'completed' : ''}">
+                  <label class="subtask-left">
+                    <input type="checkbox" class="subtask-checkbox js-toggle-subtask" data-subtask-id="${escapeHtml(sub.id)}" ${sub.completed ? 'checked' : ''}>
+                    <span class="subtask-seq">#${escapeHtml(sub.sequence)}</span>
+                    <span class="subtask-title">${escapeHtml(sub.title)}</span>
+                  </label>
+                </li>
+              `).join('')}
+            </ul>`;
+
+        container.innerHTML = `
+          <div class="details-grid">
+            <!-- Left Column: Task Metadata & Controls -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); margin-bottom: var(--space-3);">
+                <span class="code-tag">id: ${escapeHtml(task.id)} | owner_id: ${escapeHtml(task.owner_id)}</span>
+                <button type="button" class="btn btn-danger-outline btn-sm" id="deleteTaskBtn">Delete Task</button>
+              </div>
+
+              <h3 style="margin: 0 0 var(--space-2) 0; font-size: 20px; color: #064e3b;">${escapeHtml(task.title)}</h3>
+              <p style="margin: 0 0 var(--space-4) 0; color: var(--ink-secondary); font-size: 14px;">
+                ${task.description ? escapeHtml(task.description) : '<em>No description provided.</em>'}
+              </p>
+
+              <div class="form-grid" style="padding-top: var(--space-4); border-top: 1px solid var(--border);">
+                <div class="form-row-2">
+                  <div class="field-group">
+                    <label for="detailStatusSelect">Task Status</label>
+                    <select id="detailStatusSelect" class="select">
+                      <option value="todo" ${task.status === 'todo' ? 'selected' : ''}>To Do</option>
+                      <option value="in_progress" ${task.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                      <option value="done" ${task.status === 'done' ? 'selected' : ''}>Done</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="detailPrioritySelect">Task Priority</label>
+                    <select id="detailPrioritySelect" class="select">
+                      <option value="high" ${task.priority === 'high' ? 'selected' : ''}>High</option>
+                      <option value="medium" ${task.priority === 'medium' ? 'selected' : ''}>Medium</option>
+                      <option value="low" ${task.priority === 'low' ? 'selected' : ''}>Low</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="detailDueInput">Due Date (<code>due_at</code>)</label>
+                  <input type="date" id="detailDueInput" class="input" value="${escapeHtml(task.due_at)}">
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Subtasks & AI Breakdown -->
+            <div class="card">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-3);">
+                <div>
+                  <h3 style="margin: 0; font-size: 17px; color: #064e3b;">Ordered Subtasks Checklist (by <code>sequence</code>)</h3>
+                  <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--muted);">Break large assignments into reviewable next steps.</p>
+                </div>
+                <button type="button" class="btn btn-ai btn-sm" id="aiBreakdownBtn">
+                  &#10024; AI Break Down Task (Mock AI)
+                </button>
+              </div>
+
+              <!-- Manual Add Subtask Form -->
+              <form id="addManualSubtaskForm" style="display: flex; gap: var(--space-2); margin-bottom: var(--space-4);">
+                <input type="text" id="manualSubtaskInput" class="input" placeholder="Add a manual subtask step..." aria-label="New subtask title">
+                <button type="submit" class="btn btn-secondary btn-sm">Add Step</button>
+              </form>
+
+              ${subtasksHtml}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('detailStatusSelect').addEventListener('change', (e) => {
+          Repository.updateTaskForOwner(task.id, currentOwnerId, { status: e.target.value });
+          renderAll();
+        });
+
+        document.getElementById('detailPrioritySelect').addEventListener('change', (e) => {
+          Repository.updateTaskForOwner(task.id, currentOwnerId, { priority: e.target.value });
+          renderAll();
+        });
+
+        document.getElementById('detailDueInput').addEventListener('change', (e) => {
+          if (e.target.value) {
+            Repository.updateTaskForOwner(task.id, currentOwnerId, { due_at: e.target.value });
+            renderAll();
+          }
+        });
+
+        document.getElementById('deleteTaskBtn').addEventListener('click', () => {
+          Repository.deleteTaskForOwner(task.id, currentOwnerId);
+          selectedTaskId = null;
+          renderAll();
+        });
+
+        document.getElementById('aiBreakdownBtn').addEventListener('click', () => {
+          generateMockAISubtasks(task);
+          renderAll();
+        });
+
+        document.getElementById('addManualSubtaskForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = document.getElementById('manualSubtaskInput');
+          if (input.value.trim()) {
+            Repository.addSubtaskForTask(task.id, currentOwnerId, input.value);
+            input.value = '';
+            renderAll();
+          }
+        });
+
+        container.querySelectorAll('.js-toggle-subtask').forEach(chk => {
+          chk.addEventListener('change', (e) => {
+            const subId = e.target.getAttribute('data-subtask-id');
+            Repository.toggleSubtaskForOwner(subId, currentOwnerId);
+            renderAll();
+          });
+        });
+      }
+
+      // Render View 4: Today Focus
+      function renderTodayFocusView() {
+        document.getElementById('todayDateLabel').textContent = TODAY_ISO;
+        document.getElementById('todayOwnerLabel').textContent = currentOwnerId;
+
+        const mode = document.getElementById('todayFilterMode').value;
+        const ownerTasks = Repository.getTasksByOwner(currentOwnerId);
+
+        const filtered = ownerTasks.filter(t => {
+          if (t.status === 'done') return false;
+          const isDueToday = t.due_at === TODAY_ISO;
+          const isHighPriority = t.priority === 'high';
+          if (mode === 'due_today') return isDueToday;
+          if (mode === 'high_priority') return isHighPriority;
+          return isDueToday || isHighPriority;
+        });
+
+        const container = document.getElementById('todayFocusContainer');
+        if (filtered.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <p>All caught up! No unfinished tasks due today or marked high priority for <code class="code-tag">${escapeHtml(currentOwnerId)}</code>.</p>
+              <button type="button" class="btn btn-primary btn-sm js-create-task-btn">+ Create Task</button>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = filtered.map(task => {
+          const subtasks = Repository.getSubtasksForTask(task.id, currentOwnerId);
+          const nextIncomplete = subtasks.find(s => !s.completed);
+          return `
+            <article class="task-card">
+              <div class="task-card-top">
+                <div>
+                  <button type="button" class="task-card-title js-open-details" data-task-id="${escapeHtml(task.id)}">
+                    ${escapeHtml(task.title)}
+                  </button>
+                  <p class="task-card-desc" style="margin-top: 4px;">${escapeHtml(task.description)}</p>
+                </div>
+                <div class="task-meta">
+                  <span class="pill pill-priority-${escapeHtml(task.priority)}">${escapeHtml(formatPriorityLabel(task.priority))}</span>
+                  <span class="pill pill-status-${escapeHtml(task.status)}">${escapeHtml(formatStatusLabel(task.status))}</span>
+                  ${getDueBadgeHtml(task.due_at, task.status)}
+                </div>
+              </div>
+
+              <div style="background: var(--yellow-soft); border: 1px solid var(--yellow-border); padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2);">
+                <div>
+                  <strong>Next Actionable Step:</strong>
+                  ${nextIncomplete
+                    ? `<span>#${escapeHtml(nextIncomplete.sequence)} — ${escapeHtml(nextIncomplete.title)}</span>`
+                    : `<span>No active subtasks remaining. Open Task Details to generate steps with Mock AI.</span>`
+                  }
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm js-open-details" data-task-id="${escapeHtml(task.id)}">
+                  Open in Task Details &rarr;
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      // Render View 5: Team Hub & Combined Deadlines (With Available Teams Directory, Team IDs, Topics & Member Counts)
+      function renderTeamHubView() {
+        const availableContainer = document.getElementById('availableTeamsContainer');
+        const teamFilterSel = document.getElementById('teamFilterSelect');
+        const container = document.getElementById('combinedDeadlinesContainer');
+        const teamCountTag = document.getElementById('teamCountTag');
+
+        teamCountTag.textContent = `${teams.length} Teams`;
+
+        if (teams.length === 0) {
+          availableContainer.innerHTML = `
+            <div class="empty-state" style="padding: 16px;">
+              <p style="margin: 0; font-size: 13px;">No teams created yet.</p>
+              <p style="margin: 4px 0 0 0; font-size: 12px; color: var(--muted);">Use the form above to launch the first team!</p>
+            </div>
+          `;
+          teamFilterSel.innerHTML = `<option value="">No Teams Created</option>`;
+          container.innerHTML = `
+            <div class="empty-state">
+              <p>No team connected. Create a new team on the left to start combining member deadlines!</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Render Available Teams Directory showing Team ID, Topic & No. of Members
+        availableContainer.innerHTML = teams.map(tm => {
+          const isMember = tm.members.includes(currentOwnerId);
+          return `
+            <div class="team-card-item">
+              <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;">
+                <div>
+                  <strong style="font-size: 15px; color: #064e3b;">${escapeHtml(tm.name)}</strong>
+                  <div style="font-size: 12px; color: var(--warning); margin-top: 3px;">
+                    🆔 <strong>Team ID:</strong> <code class="code-tag">${escapeHtml(tm.id)}</code>
+                  </div>
+                  <div class="team-topic-badge">📌 <strong>Topic:</strong> ${escapeHtml(tm.topic)}</div>
+                </div>
+                <span class="code-tag">Code: ${escapeHtml(tm.code)}</span>
+              </div>
+              
+              <div style="margin-top: 10px; font-size: 12px; color: var(--muted); display: flex; align-items: center; justify-content: space-between;">
+                <span>👥 <strong>${tm.members.length} Active Member(s)</strong></span>
+                ${isMember
+                  ? `<span class="pill pill-status-done">Connected ✓</span>`
+                  : `<button type="button" class="btn btn-secondary btn-sm js-quick-join-team" data-team-id="${escapeHtml(tm.id)}" data-team-code="${escapeHtml(tm.code)}">
+                      Join with Code &rarr;
+                     </button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Filter selectable teams to those the current user is a member of or all available teams
+        const selectableTeams = teams.filter(tm => tm.members.includes(currentOwnerId));
+
+        if (selectableTeams.length === 0) {
+          teamFilterSel.innerHTML = teams.map(tm => `
+            <option value="${escapeHtml(tm.id)}">${escapeHtml(tm.name)} (ID: ${tm.id}) - ${tm.members.length} Members</option>
+          `).join('');
+        } else {
+          teamFilterSel.innerHTML = selectableTeams.map(tm => `
+            <option value="${escapeHtml(tm.id)}">${escapeHtml(tm.name)} (ID: ${tm.id}) - ${tm.members.length} Members</option>
+          `).join('');
+        }
+
+        const selectedTeamId = teamFilterSel.value;
+        const targetTeam = teams.find(tm => tm.id === selectedTeamId) || teams[0];
+
+        if (!targetTeam) {
+          container.innerHTML = `<div class="empty-state"><p>No active team deliverables found.</p></div>`;
+          return;
+        }
+
+        // Aggregate combined tasks across connected members in the selected group
+        const combinedTasks = db.tasks.filter(t => targetTeam.members.includes(t.owner_id));
+        combinedTasks.sort((a, b) => a.due_at.localeCompare(b.due_at));
+
+        if (combinedTasks.length === 0) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <p>No active tasks submitted yet for members of <strong>${escapeHtml(targetTeam.name)}</strong> (Team ID: <code class="code-tag">${escapeHtml(targetTeam.id)}</code>).</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = combinedTasks.map(task => `
+          <article class="task-card">
+            <div class="task-card-top">
+              <div>
+                <span class="code-tag" style="margin-bottom: 4px; display: inline-block;">Assignee: ${escapeHtml(task.owner_id)}</span>
+                <h4 style="margin: 4px 0 0 0; font-size: 16px; color: #064e3b;">${escapeHtml(task.title)}</h4>
+                <p class="task-card-desc" style="margin-top: 4px;">${escapeHtml(task.description)}</p>
+              </div>
+              <div class="task-meta">
+                <span class="pill pill-priority-${escapeHtml(task.priority)}">${escapeHtml(formatPriorityLabel(task.priority))}</span>
+                <span class="pill pill-status-${escapeHtml(task.status)}">${escapeHtml(formatStatusLabel(task.status))}</span>
+                ${getDueBadgeHtml(task.due_at, task.status)}
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        // Attach quick-join code handlers
+        document.querySelectorAll('.js-quick-join-team').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tId = btn.getAttribute('data-team-id');
+            const tCode = btn.getAttribute('data-team-code');
+            document.getElementById('joinTeamIdInput').value = tId;
+            document.getElementById('joinTeamCodeInput').value = tCode;
+            document.getElementById('joinTeamCodeInput').focus();
+          });
+        });
+      }
+
+      function renderAll() {
+        if (!isAuthenticated) return;
+        renderTaskBoard();
+        renderNewTaskView();
+        renderTaskDetailsView();
+        renderTodayFocusView();
+        renderTeamHubView();
+      }
+
+      // Event Wiring
+      function initEvents() {
+        const tabLogin = document.getElementById('tabLogin');
+        const tabSignup = document.getElementById('tabSignup');
+        const formLogin = document.getElementById('loginForm');
+        const formSignup = document.getElementById('signupForm');
+
+        tabLogin.addEventListener('click', () => {
+          tabLogin.classList.add('active');
+          tabSignup.classList.remove('active');
+          formLogin.classList.add('active');
+          formSignup.classList.remove('active');
+        });
+
+        tabSignup.addEventListener('click', () => {
+          tabSignup.classList.add('active');
+          tabLogin.classList.remove('active');
+          formSignup.classList.add('active');
+          formLogin.classList.remove('active');
+        });
+
+        // Mode Switcher Toggle Wiring
+        document.getElementById('btnStandardMode').addEventListener('click', () => setMode('standard'));
+        document.getElementById('btnAiMode').addEventListener('click', () => setMode('ai'));
+
+        // AI Presets on View 2
+        document.querySelectorAll('.js-ai-preset').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const preset = btn.getAttribute('data-preset');
+            const titleIn = document.getElementById('taskTitleInput');
+            const descIn = document.getElementById('taskDescInput');
+            const prioIn = document.getElementById('taskPriorityInput');
+
+            if (preset === 'cs_lab') {
+              titleIn.value = 'CS301 Kernel Memory Paging Implementation';
+              descIn.value = 'Implement page allocation and address translation modules with unit tests.';
+              prioIn.value = 'high';
+            } else if (preset === 'ieee_paper') {
+              titleIn.value = 'Distributed Consensus Safety Analysis';
+              descIn.value = 'Write IEEE-format paper summarizing Raft vs Paxos safety guarantees.';
+              prioIn.value = 'high';
+            } else if (preset === 'capstone_sprint') {
+              titleIn.value = 'Sprint 4 Schema Freeze & API Contracts';
+              descIn.value = 'Finalize relational tables and OpenAPI spec for team endpoints.';
+              prioIn.value = 'medium';
+            } else if (preset === 'exam_prep') {
+              titleIn.value = 'Linear Algebra Eigenvalues & SVD Proofs';
+              descIn.value = 'Review problem set 7 solutions and complete matrix factorization practice.';
+              prioIn.value = 'medium';
+            }
+          });
+        });
+
+        // AI Actions on View 3 (Task Details)
+        document.querySelectorAll('.js-ai-details-action').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const act = btn.getAttribute('data-action');
+            const ownerTasks = Repository.getTasksByOwner(currentOwnerId);
+            if (ownerTasks.length > 0) {
+              const currentTask = Repository.getTaskByIdForOwner(selectedTaskId, currentOwnerId) || ownerTasks[0];
+              generateMockAISubtasks(currentTask);
+              renderAll();
+            }
+          });
+        });
+
+        // Interactive AI Actions on View 1 (Task Board Optimization Buttons)
+        document.querySelectorAll('.js-ai-action-sort').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('sortDue').value = 'priority_desc';
+            document.getElementById('filterStatus').value = 'all';
+            document.getElementById('filterPriority').value = 'all';
+            document.getElementById('filterDue').value = 'all';
+            renderTaskBoard();
+            showAiOptNotification('⚡ AI Optimization Applied: Tasks re-ordered by priority weight & impending deadlines!');
+          });
+        });
+
+        document.querySelectorAll('.js-ai-action-risk').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('filterDue').value = 'today';
+            renderTaskBoard();
+            showAiOptNotification('⚠️ High-Risk & Impending Deadlines Isolated!');
+          });
+        });
+
+        document.querySelectorAll('.js-ai-action-suggest').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('filterPriority').value = 'high';
+            renderTaskBoard();
+            showAiOptNotification('💡 AI #1 Recommended Next Actionable Task Filtered!');
+          });
+        });
+
+        // Login Handler
+        formLogin.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rawOwner = document.getElementById('loginOwnerInput').value.trim();
+          const password = document.getElementById('loginPasswordInput').value.trim();
+          const err = document.getElementById('loginError');
+          const errText = document.getElementById('loginErrorText');
+
+          if (!rawOwner || !password) {
+            errText.textContent = 'Please enter both Username / Owner ID and Password to log in.';
+            err.classList.add('visible');
+            return;
+          }
+
+          const cleanOwner = rawOwner.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+          const existingAcc = knownAccounts.find(a => a.ownerId === cleanOwner);
+
+          if (existingAcc) {
+            if (existingAcc.password && existingAcc.password !== password) {
+              errText.textContent = 'Authentication Failed: Incorrect password for this user account.';
+              err.classList.add('visible');
+              return;
+            }
+          } else {
+            registerAccount(cleanOwner, cleanOwner, password);
+          }
+
+          err.classList.remove('visible');
+          authenticateUser(cleanOwner);
+        });
+
+        // Sign Up Handler
+        formSignup.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('signupNameInput').value.trim();
+          const rawOwner = document.getElementById('signupOwnerInput').value.trim();
+          const password = document.getElementById('signupPasswordInput').value.trim();
+          const err = document.getElementById('signupError');
+          const errText = document.getElementById('signupErrorText');
+
+          if (!name || !rawOwner || !password) {
+            errText.textContent = 'Please enter a valid full name, owner ID, and password to register.';
+            err.classList.add('visible');
+            return;
+          }
+
+          const cleanOwner = rawOwner.toLowerCase().replace(/[^a-z0-9_]/g, '_');
+          registerAccount(cleanOwner, name, password);
+
+          err.classList.remove('visible');
+          authenticateUser(cleanOwner);
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', logoutUser);
+
+        // Nav Tabs
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+          tab.addEventListener('click', () => {
+            switchView(tab.getAttribute('data-view'));
+          });
+        });
+
+        document.getElementById('quickNewTaskBtn').addEventListener('click', () => {
+          switchView('new');
+          document.getElementById('taskTitleInput').focus();
+        });
+
+        // Create Team Form
+        document.getElementById('createTeamForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('teamNameInput').value.trim();
+          const teamId = document.getElementById('teamIdInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+          const topic = document.getElementById('teamTopicInput').value.trim();
+          const code = document.getElementById('teamCodeInput').value.trim();
+
+          if (name && teamId && topic && code) {
+            const existing = teams.find(t => t.id === teamId);
+            if (!existing) {
+              teams.push({
+                id: teamId,
+                name,
+                topic,
+                code,
+                createdBy: currentOwnerId,
+                members: [currentOwnerId]
+              });
+            } else {
+              existing.name = name;
+              existing.topic = topic;
+              existing.code = code;
+              if (!existing.members.includes(currentOwnerId)) {
+                existing.members.push(currentOwnerId);
+              }
+            }
+            saveTeams();
+            document.getElementById('createTeamForm').reset();
+            renderAll();
+          }
+        });
+
+        // Join Existing Team with Code Form
+        document.getElementById('joinTeamForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const teamId = document.getElementById('joinTeamIdInput').value.trim().toLowerCase().replace(/[^a-z0-9_]/g, '_');
+          const inputCode = document.getElementById('joinTeamCodeInput').value.trim();
+
+          if (teamId && inputCode) {
+            const targetTeam = teams.find(t => t.id === teamId);
+            if (targetTeam) {
+              if (targetTeam.code.toUpperCase() === inputCode.toUpperCase()) {
+                if (!targetTeam.members.includes(currentOwnerId)) {
+                  targetTeam.members.push(currentOwnerId);
+                  saveTeams();
+                }
+                document.getElementById('joinTeamForm').reset();
+                renderAll();
+              } else {
+                alert('Invalid Team Access Code! Please check the code provided by your team.');
+              }
+            } else {
+              alert('Team ID not found. Please verify the Team ID or pick one from Available Teams.');
+            }
+          }
+        });
+
+        document.getElementById('teamFilterSelect').addEventListener('change', renderTeamHubView);
+
+        // Board Filters
+        ['filterStatus', 'filterPriority', 'filterDue', 'sortDue'].forEach(id => {
+          document.getElementById(id).addEventListener('change', renderTaskBoard);
+        });
+
+        // Delegated Clicks
+        document.addEventListener('click', (e) => {
+          const openBtn = e.target.closest('.js-open-details');
+          if (openBtn) {
+            const taskId = openBtn.getAttribute('data-task-id');
+            switchView('details', taskId);
+          }
+
+          if (e.target.closest('.js-create-task-btn')) {
+            switchView('new');
+            document.getElementById('taskTitleInput').focus();
+          }
+        });
+
+        document.addEventListener('change', (e) => {
+          if (e.target.classList.contains('js-quick-status')) {
+            const taskId = e.target.getAttribute('data-task-id');
+            Repository.updateTaskForOwner(taskId, currentOwnerId, { status: e.target.value });
+            renderAll();
+          }
+        });
+
+        // New Task Form
+        const newTaskForm = document.getElementById('newTaskForm');
+        const titleInput = document.getElementById('taskTitleInput');
+        const errorBanner = document.getElementById('newTaskError');
+
+        titleInput.addEventListener('input', () => {
+          if (titleInput.value.trim().length > 0) {
+            titleInput.classList.remove('input-error');
+            errorBanner.classList.remove('visible');
+          }
+        });
+
+        newTaskForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rawTitle = titleInput.value;
+          const desc = document.getElementById('taskDescInput').value;
+          const dueAt = document.getElementById('taskDueInput').value || TODAY_ISO;
+          const priority = document.getElementById('taskPriorityInput').value;
+          const status = document.getElementById('taskStatusInput').value;
+
+          const res = Repository.createTask(currentOwnerId, {
+            title: rawTitle,
+            description: desc,
+            due_at: dueAt,
+            priority,
+            status
+          });
+
+          if (!res.ok) {
+            titleInput.classList.add('input-error');
+            errorBanner.classList.add('visible');
+            titleInput.focus();
+            return;
+          }
+
+          titleInput.classList.remove('input-error');
+          errorBanner.classList.remove('visible');
+          newTaskForm.reset();
+          document.getElementById('taskDueInput').value = TODAY_ISO;
+          switchView('details', res.task.id);
+        });
+
+        document.getElementById('cancelNewTaskBtn').addEventListener('click', () => {
+          titleInput.classList.remove('input-error');
+          errorBanner.classList.remove('visible');
+          switchView('board');
+        });
+
+        document.getElementById('detailTaskSelector').addEventListener('change', (e) => {
+          selectedTaskId = e.target.value;
+          renderTaskDetailsView();
+        });
+
+        document.getElementById('todayFilterMode').addEventListener('change', renderTodayFocusView);
+      }
+
+      // Initialize
+      loadKnownAccounts();
+      loadDb();
+      loadTeams();
+      loadMode();
+      initEvents();
+      checkExistingSession();
+      setMode(appMode);
+    })();
+  </script>
+</body>
+</html>
